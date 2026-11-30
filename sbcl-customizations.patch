@@ -1,6 +1,6 @@
 diff -Naur sbcl.old/binary-distribution.sh sbcl.new/binary-distribution.sh
---- sbcl.old/binary-distribution.sh	2026-10-29 07:18:01.000000000 -0600
-+++ sbcl.new/binary-distribution.sh	2026-11-30 10:03:56.564384156 -0600
+--- sbcl.old/binary-distribution.sh	2026-11-29 06:14:47.000000000 -0600
++++ sbcl.new/binary-distribution.sh	2026-11-30 10:46:37.936408557 -0600
 @@ -16,9 +16,9 @@
  
  tar -cf $b-binary.tar \
@@ -13,41 +13,24 @@ diff -Naur sbcl.old/binary-distribution.sh sbcl.new/binary-distribution.sh
      $b/DOCUMENTATION \
      $b/install.sh $b/find-gnumake.sh $b/sbcl-pwd.sh $b/run-sbcl.sh \
      $b/doc/sbcl.1 \
-diff -Naur sbcl.old/make-target-2-load.lisp sbcl.new/make-target-2-load.lisp
---- sbcl.old/make-target-2-load.lisp	2026-10-29 07:18:01.000000000 -0600
-+++ sbcl.new/make-target-2-load.lisp	2026-11-30 10:03:56.564510222 -0600
-@@ -70,7 +70,9 @@
-         (cons
-          sb-impl::!sbcl-architecture
-          (read-from-string "
--          (:COMMON-LISP :SBCL :ANSI-CL :IEEE-FLOATING-POINT
-+          (;; GOODIES
-+           :CL+SSL-FOREIGN-LIBS-ALREADY-LOADED
-+           :COMMON-LISP :SBCL :ANSI-CL :IEEE-FLOATING-POINT
-            :64-BIT ; choice of word size. 32-bit if absent
-            :BIG-ENDIAN :LITTLE-ENDIAN ; endianness: pick one and only one
-            :BSD :UNIX :LINUX :WIN32 :DARWIN :SUNOS :ANDROID ; OS: pick one or more
 diff -Naur sbcl.old/src/cold/base-target-features.lisp-expr sbcl.new/src/cold/base-target-features.lisp-expr
---- sbcl.old/src/cold/base-target-features.lisp-expr	2026-10-29 07:18:01.000000000 -0600
-+++ sbcl.new/src/cold/base-target-features.lisp-expr	2026-11-30 10:19:01.558187252 -0600
-@@ -349,7 +349,13 @@
-    this makes the system as a whole slower, but allows coverage of
-    tests to be measured.")
+--- sbcl.old/src/cold/base-target-features.lisp-expr	2026-11-29 06:14:47.000000000 -0600
++++ sbcl.new/src/cold/base-target-features.lisp-expr	2026-11-30 10:51:57.262543328 -0600
+@@ -426,6 +426,11 @@
+  ;; Undocumented stuff to retain in *FEATURES*
+  ;; ------------------------------------------
  
-- (:bitmapped-conset t))
-+ (:bitmapped-conset t)
-+
-+;;;; GOODIES
++ ;; GOODIES
 + (:cl+ssl-foreign-libs-already-loaded t
-+  :public nil
++  :retain t
 +  :documentation "OpenSSL and LibTLS are statically linked into the core.")
-+)
- 
- 
- ;;;; Local features
++
+  ;; Standard features (don't disable these)
+  (:ansi-cl t :retain t)
+  (:common-lisp t :retain t)
 diff -Naur sbcl.old/src/runtime/binaries.mk sbcl.new/src/runtime/binaries.mk
 --- sbcl.old/src/runtime/binaries.mk	1969-12-31 17:00:00.000000000 -0700
-+++ sbcl.new/src/runtime/binaries.mk	2026-11-30 10:03:56.564944182 -0600
++++ sbcl.new/src/runtime/binaries.mk	2026-11-30 10:46:37.936879990 -0600
 @@ -0,0 +1,18 @@
 +include sbcl.mk
 +
